@@ -1,0 +1,22 @@
+[
+    {
+        "id": "DISP_DBAA21",
+        "enseignant_id": "ENS01",
+        "jour": "Lundi",
+        "creneau": "08:30-10:30",
+        "statut": "indisponible",
+        "type": "recurrente",
+        "date_specifique": null,
+        "motif": "SICK"
+    },
+    {
+        "id": "DISP_0BD514",
+        "enseignant_id": "ENS01",
+        "jour": "Lundi",
+        "creneau": "10:30-12:30",
+        "statut": "indisponible",
+        "type": "recurrente",
+        "date_specifique": null,
+        "motif": "SICK"
+    }
+]

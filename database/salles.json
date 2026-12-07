@@ -1,0 +1,61 @@
+
+[
+    {
+        "id": "1",
+        "nom": "Amphi A",
+        "type": "Amphitheatre",
+        "capacite": 120,
+        "equipements": ["video", "micro", "tableau"],
+        "plages_bloquees": [
+            {
+                "jour": "Mercredi",
+                "creneau": "10h30-12h30"
+            }
+        ]
+    },
+    {
+        "id": "3",
+        "nom": "Salle B12",
+        "type": "Salle TD",
+        "capacite": 35,
+        "equipements": ["video", "tableau"],
+        "plages_bloquees": []
+    },
+    {
+        "id": "4",
+        "nom": "Salle B14",
+        "type": "Salle TD",
+        "capacite": 40,
+        "equipements": ["video", "pc", "tableau"],
+        "plages_bloquees": []
+    },
+    {
+        "id": "5",
+        "nom": "TP Info 1",
+        "type": "Salle TP",
+        "capacite": 24,
+        "equipements": ["video", "pc"],
+        "plages_bloquees": [
+            {
+                "jour": "Vendredi",
+                "creneau": "14h30-16h30"
+            }
+        ]
+    },
+    {
+        "id": "6",
+        "nom": "TP Info 2",
+        "type": "Salle TP",
+        "capacite": 24,
+        "equipements": ["video", "pc"],
+        "plages_bloquees": []
+    },
+    {
+        "id": "2",
+        "nom": "C1",
+        "type": "Salle TD",
+        "capacite": 30,
+        "equipements": ["TABLEAU"],
+        "plages_bloquees": []
+    }
+]

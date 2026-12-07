@@ -1,0 +1,12 @@
+﻿[
+    {
+        "id": "ENS01",
+        "utilisateur_id": "U02",
+        "departement": "Genie Informatique",
+        "specialite": "Science des donnees",
+        "matieres_ids": [
+            "PYT101",
+            "STAT102"
+        ]
+    }
+]

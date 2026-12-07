@@ -1,0 +1,32 @@
+﻿[
+    {
+        "id": "RES_FFFFA9",
+        "enseignant_id": "ENS01",
+        "groupe_id": "3",
+        "salle_id": "4",
+        "date": "2026-12-15",
+        "creneau": "10:30-12:30",
+        "motif": "rattrapage",
+        "statut": "validee"
+    },
+    {
+        "id": "RES_F83417",
+        "enseignant_id": "ENS01",
+        "groupe_id": "3",
+        "salle_id": "4",
+        "date": "2026-12-16",
+        "creneau": "08:30-10:30",
+        "motif": "rattrapage TP",
+        "statut": "rejetee"
+    },
+    {
+        "id": "RES_A6F361",
+        "enseignant_id": "ENS01",
+        "groupe_id": "GRP1",
+        "salle_id": "E15",
+        "date": "2026-12-04",
+        "creneau": "10:30-12:30",
+        "motif": "RATT COUR",
+        "statut": "validee"
+    }
+]

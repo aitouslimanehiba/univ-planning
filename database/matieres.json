@@ -1,0 +1,27 @@
+[
+    {
+        "id": "MAT_INFO_01",
+        "nom": "Programmation Python",
+        "filiere_id": "FIL_INFO"
+    },
+    {
+        "id": "MAT_ELEC_01",
+        "nom": "Électronique Numérique",
+        "filiere_id": "FIL_ELEC"
+    },
+    {
+        "id": "MAT_MECA_01",
+        "nom": "Mécanique des Fluides",
+        "filiere_id": "FIL_MECA"
+    },
+    {
+        "id": "MAT_BIO_01",
+        "nom": "Biologie Cellulaire",
+        "filiere_id": "FIL_BIO"
+    },
+    {
+        "id": "MAT_GEO_01",
+        "nom": "Minéralogie",
+        "filiere_id": "FIL_GEO"
+    }
+]

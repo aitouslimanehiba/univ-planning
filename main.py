@@ -1,0 +1,1 @@
+import app, threading, webview; t = threading.Thread(target=app.start_server, daemon=True); t.start(); app.main_window = webview.create_window("UNIV Mon Campus", "http://127.0.0.1:5000", width=1380, height=860); webview.start()

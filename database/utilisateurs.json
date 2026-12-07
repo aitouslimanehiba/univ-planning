@@ -1,0 +1,34 @@
+﻿[
+    {
+        "id": "U01",
+        "nom": "El Idrissi",
+        "prenom": "Youssef",
+        "email": "y.elidrissi@moncampus.edu",
+        "mot_de_passe": "admin123",
+        "role": "administrateur"
+    },
+    {
+        "id": "U02",
+        "nom": "Khali",
+        "prenom": "Sanae",
+        "email": "s.khali@moncampus.edu",
+        "mot_de_passe": "prof123",
+        "role": "enseignant"
+    },
+    {
+        "id": "U03",
+        "nom": "Amrani",
+        "prenom": "Salma",
+        "email": "salma.amrani@etu.moncampus.edu",
+        "mot_de_passe": "etu123",
+        "role": "etudiant"
+    },
+    {
+        "id": "U04",
+        "nom": "bounakhla",
+        "prenom": "abdelghafour",
+        "email": "bounakhla.abdelghafour@etu.moncampus.edu",
+        "mot_de_passe": "1234",
+        "role": "etudiant"
+    }
+]

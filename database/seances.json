@@ -1,0 +1,38 @@
+﻿[
+    {
+        "id": "SEA_003",
+        "filiere_id": "FIL_MECA",
+        "matiere_id": "MAT_MECA_01",
+        "enseignant_id": "ENS01",
+        "groupe_id": "GRP_MECA_1",
+        "salle_id": "2",
+        "jour": "Mardi",
+        "creneau": "14:30-16:30",
+        "type_seance": "TD",
+        "statut": "confirmee"
+    },
+    {
+        "id": "SEA_004",
+        "filiere_id": "FIL_BIO",
+        "matiere_id": "MAT_BIO_01",
+        "enseignant_id": "ENS01",
+        "groupe_id": "GRP_BIO_1",
+        "salle_id": "4",
+        "jour": "Jeudi",
+        "creneau": "10:30-12:30",
+        "type_seance": "TP",
+        "statut": "confirmee"
+    },
+    {
+        "id": "SEA_005",
+        "filiere_id": "FIL_GEO",
+        "matiere_id": "MAT_GEO_01",
+        "enseignant_id": "ENS01",
+        "groupe_id": "GRP_GEO_1",
+        "salle_id": "6",
+        "jour": "Vendredi",
+        "creneau": "08:30-10:30",
+        "type_seance": "Cours",
+        "statut": "confirmee"
+    }
+]

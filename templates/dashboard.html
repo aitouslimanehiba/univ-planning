@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="fr" class="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UNIV Planning — Espace {{ role|capitalize }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' }</script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        @media print {
+
+            aside,
+            header,
+            .no-print {
+                display: none !important;
+            }
+
+            main {
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex transition-colors duration-200">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 border-r border-slate-800 select-none">
+        <div class="p-5 flex items-center gap-3 border-b border-slate-800/80">
+            <div
+                class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md">
+                <i data-lucide="calendar-range" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <div class="font-bold text-white text-sm tracking-tight">UNIV Planning</div>
+                <div class="text-[11px] text-slate-400">Tanger • 2026–2027</div>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1 text-sm">
+            <a href="/dashboard"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-600/15 text-blue-400 font-semibold border border-blue-500/20">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>Tableau de bord
+            </a>
+            <a href="#planning-section"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800/70 text-slate-300 transition">
+                <i data-lucide="calendar-days" class="w-4 h-4 text-slate-400"></i>Emploi du temps
+            </a>
+            {% if role == 'administrateur' %}
+            <a href="#comptes-section"
+                class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800/70 text-slate-300 transition">
+                <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>Comptes &amp; Utilisateurs
+            </a>
+            {% endif %}
+            <button type="button" onclick="window.print()"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-slate-800/70 text-slate-300 transition text-left">
+                <i data-lucide="printer" class="w-4 h-4 text-slate-400"></i>Imprimer le planning
+            </button>
+
+            {% set export_query = '?filiere_id=' + filiere_selectionnee if filiere_selectionnee else '' %}
+            <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Exports &amp;
+                Rapports</div>
+            <a href="/export/pdf{{ export_query }}"
+                class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/70 transition">
+                <i data-lucide="file-text" class="w-4 h-4 text-rose-400"></i>Exporter en PDF
+            </a>
+            <a href="/export/excel{{ export_query }}"
+                class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/70 transition">
+                <i data-lucide="sheet" class="w-4 h-4 text-emerald-400"></i>Exporter en Excel
+            </a>
+            <a href="/export/image{{ export_query }}"
+                class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/70 transition">
+                <i data-lucide="image" class="w-4 h-4 text-amber-400"></i>Exporter en PNG
+            </a>
+
+            {% if role == 'administrateur' %}
+            <div class="pt-4 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">Administration
+            </div>
+            <a href="/admin/backup"
+                class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-slate-800/70 transition">
+                <i data-lucide="database-backup" class="w-4 h-4 text-sky-400"></i>Sauvegarder la base
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="p-4 border-t border-slate-800/80 space-y-3">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs">
+                    {{ nom[:2]|upper }}
+                </div>
+                <div class="min-w-0">
+                    <div class="text-sm font-semibold text-white truncate">{{ nom }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-blue-400 font-medium">{{ role }}</div>
+                </div>
+            </div>
+            <a href="/logout"
+                class="w-full py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>Déconnexion
+            </a>
+        </div>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+        <header
+            class="h-16 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-6 flex items-center justify-between sticky top-0 z-20">
+            <div>
+                <h1 class="text-lg font-bold tracking-tight">Espace {{ role|capitalize }}</h1>
+            </div>
+            <div class="flex items-center gap-3">
+                {% if role != 'administrateur' %}
+                <span
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800">
+                    Volume : {{ seances|length * 2 }}h / sem.
+                </span>
+                {% endif %}
+                <button type="button" onclick="toggleTheme()"
+                    class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition"
+                    title="Mode Sombre / Clair">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                </button>
+                <span
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                    ● En ligne
+                </span>
+            </div>
+        </header>
+
+        <main class="p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+            {% if msg %}
+            <div id="toastAlert"
+                class="no-print p-4 rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/20 flex items-center justify-between">
+                <div class="flex items-center gap-3 text-sm font-medium">
+                    <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>
+                    <span>{{ msg }}</span>
+                </div>
+                <button type="button" onclick="document.getElementById('toastAlert').remove()"
+                    class="text-white/80 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            {% endif %}
+
+            {% if err %}
+            <div id="errAlert"
+                class="no-print p-4 rounded-2xl bg-rose-600 text-white shadow-lg shadow-rose-600/20 flex items-center justify-between">
+                <div class="flex items-center gap-3 text-sm font-medium">
+                    <i data-lucide="alert-octagon" class="w-5 h-5 shrink-0"></i>
+                    <span>{{ err }}</span>
+                </div>
+                <button type="button" onclick="document.getElementById('errAlert').remove()"
+                    class="text-white/80 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            {% endif %}
+
+            <!-- ==================== ADMINISTRATEUR ==================== -->
+            {% if role == 'administrateur' and stats %}
+            <div class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Séances Confirmées</p>
+                        <p class="text-2xl font-bold mt-1">{{ stats.total_seances }}</p>
+                    </div>
+                    <div
+                        class="w-11 h-11 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="calendar-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Taux d'Occupation</p>
+                        <p class="text-2xl font-bold mt-1 text-emerald-600">{{ stats.taux_occupation_global }}%</p>
+                    </div>
+                    <div
+                        class="w-11 h-11 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Demandes en Attente</p>
+                        <p class="text-2xl font-bold mt-1 text-amber-500">{{ demandes|length }}</p>
+                    </div>
+                    <div
+                        class="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950 text-amber-500 flex items-center justify-center">
+                        <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Filières Actives</p>
+                        <p class="text-2xl font-bold mt-1 text-purple-600">{{ ref.filieres|length }}</p>
+                    </div>
+                    <div
+                        class="w-11 h-11 rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-print grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Planifier une séance manuellement (avec détection de conflits) -->
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="calendar-plus"
+                            class="w-4 h-4 text-blue-600"></i>Planifier une Séance (Anti-Conflit)</h3>
+                    <form method="POST" action="/admin/ajouter_seance" class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="formFiliereSelect" name="filiere_id" onchange="filtrerFormulaireSeance()"
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                                {% for f in ref.filieres %}
+                                <option value="{{ f.id }}" {% if filiere_selectionnee==f.id %}selected{% endif %}>
+                                    Filière : {{ f.nom }}</option>
+                                {% endfor %}
+                            </select>
+                            <select id="formGroupeSelect" name="groupe_id" required
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for g in ref.groupes %}
+                                <option value="{{ g.id }}" data-filiere="{{ g.filiere_id }}">{{ g.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <select name="jour" required
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for j in jours %}<option value="{{ j }}">{{ j }}</option>{% endfor %}
+                            </select>
+                            <select name="creneau" required
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for c in creneaux %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                            </select>
+                            <select name="type_seance"
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                <option value="Cours">Cours (CM)</option>
+                                <option value="TD">TD</option>
+                                <option value="TP">TP</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <select id="formMatiereSelect" name="matiere_id" required
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for m in ref.matieres %}
+                                <option value="{{ m.id }}" data-filiere="{{ m.filiere_id }}">{{ m.nom }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="enseignant_id" required
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for e in ref.enseignants %}<option value="{{ e.id }}">{{ e.nom }}</option>{% endfor
+                                %}
+                            </select>
+                            <select name="salle_id" required
+                                class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for s in ref.salles %}<option value="{{ s.id }}">{{ s.nom }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>Ajouter au planning
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Génération Automatique -->
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="wand-2"
+                                class="w-4 h-4 text-emerald-600"></i>Génération Automatique</h3>
+                        <form method="POST" action="/admin/generer" class="space-y-3">
+                            <select name="filiere_id"
+                                class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for f in ref.filieres %}<option value="{{ f.id }}" {% if filiere_selectionnee==f.id
+                                    %}selected{% endif %}>{{ f.nom }} ({{ f.id }})</option>{% endfor %}
+                            </select>
+                            <button type="submit"
+                                class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>Générer l'emploi du temps
+                            </button>
+                        </form>
+                    </div>
+                    <div class="pt-3 mt-3 border-t border-slate-100 dark:border-slate-800">
+                        <p class="text-xs font-medium text-slate-500 mb-2">Exports rapides {% if filiere_selectionnee
+                            %}(Filière filtrée){% endif %}</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <a href="/export/pdf{{ export_query }}"
+                                class="py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-semibold text-center hover:opacity-80">PDF</a>
+                            <a href="/export/excel{{ export_query }}"
+                                class="py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 text-xs font-semibold text-center hover:opacity-80">Excel</a>
+                            <a href="/export/image{{ export_query }}"
+                                class="py-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 text-xs font-semibold text-center hover:opacity-80">PNG</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ajouter Salle -->
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="building-2"
+                            class="w-4 h-4 text-indigo-600"></i>Ajouter une Salle</h3>
+                    <form method="POST" action="/admin/ajouter_salle" class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="id" placeholder="ID (SAL_07)" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="nom" placeholder="Nom (Salle C1)" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select name="type"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                <option value="Salle TD">Salle TD</option>
+                                <option value="Salle TP">Salle TP</option>
+                                <option value="Amphithéâtre">Amphithéâtre</option>
+                            </select>
+                            <input type="number" name="capacite" min="1" placeholder="Capacité" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <input type="text" name="equipements" placeholder="Équipements (videoprojecteur, pc)"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>Enregistrer la salle
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            {% if demandes %}
+            <div
+                class="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                    <i data-lucide="inbox" class="w-4 h-4 text-amber-500"></i>
+                    <h3 class="font-bold text-sm">Demandes de Rattrapage en Attente</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase">
+                            <tr>
+                                <th class="px-4 py-3">Enseignant</th>
+                                <th class="px-4 py-3">Groupe</th>
+                                <th class="px-4 py-3">Salle</th>
+                                <th class="px-4 py-3">Date &amp; Créneau</th>
+                                <th class="px-4 py-3">Motif</th>
+                                <th class="px-4 py-3 text-right">Décision</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            {% for d in demandes %}
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                <td class="px-4 py-3 font-semibold">{{ d.enseignant_nom }}</td>
+                                <td class="px-4 py-3">{{ d.groupe_nom }}</td>
+                                <td class="px-4 py-3"><span
+                                        class="px-2 py-1 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-600 font-medium">{{
+                                        d.salle_nom }}</span></td>
+                                <td class="px-4 py-3">{{ d.date }} • {{ d.creneau }}</td>
+                                <td class="px-4 py-3 text-slate-500">{{ d.motif }}</td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="inline-flex items-center gap-1">
+                                        <form method="POST" action="/admin/reservation/{{ d.id }}/validee">
+                                            <button type="submit"
+                                                class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500">Valider</button>
+                                        </form>
+                                        <form method="POST" action="/admin/reservation/{{ d.id }}/rejetee">
+                                            <button type="submit"
+                                                class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-500">Rejeter</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <!-- ==================== ENSEIGNANT ==================== -->
+            {% if role == 'enseignant' %}
+            <div class="no-print grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="search"
+                            class="w-4 h-4 text-blue-600"></i>Rechercher une Salle</h3>
+                    <form method="POST" action="/rechercher_salle" class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select name="jour"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for j in jours %}<option value="{{ j }}" {% if jour_selectionne==j %}selected{% endif
+                                    %}>{{ j }}</option>{% endfor %}
+                            </select>
+                            <select name="creneau"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for c in creneaux %}<option value="{{ c }}" {% if creneau_selectionne==c %}selected{%
+                                    endif %}>{{ c }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" name="capacite" value="20" min="1" placeholder="Capacité" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="equipements" placeholder="Équipement"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500">Vérifier
+                            disponibilité</button>
+                    </form>
+                    {% if salles_trouvees is not none %}
+                    <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                        {% for s in salles_trouvees %}
+                        <div
+                            class="text-xs flex justify-between p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                            <span class="font-semibold">{{ s.nom }}</span><span>{{ s.capacite }} pl.</span>
+                        </div>
+                        {% else %}<p class="text-xs text-rose-500">Aucune salle libre.</p>{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="calendar-plus"
+                            class="w-4 h-4 text-emerald-600"></i>Réserver (Rattrapage)</h3>
+                    <form method="POST" action="/prof/reserver" class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select name="groupe_id" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for g in ref.groupes %}<option value="{{ g.id }}">{{ g.nom }}</option>{% endfor %}
+                            </select>
+                            <select name="salle_id" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for s in ref.salles %}<option value="{{ s.id }}">{{ s.nom }} ({{ s.capacite }} pl.)
+                                </option>{% endfor %}
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="date" name="date" required
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                            <select name="creneau"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">{%
+                                for c in creneaux %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+                        </div>
+                        <input type="text" name="motif" placeholder="Motif (ex: Rattrapage TP)" required
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">Envoyer
+                            la demande</button>
+                    </form>
+                </div>
+
+                <div
+                    class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="alert-triangle"
+                            class="w-4 h-4 text-amber-500"></i>Signaler Absence</h3>
+                    <form method="POST" action="/prof/indisponibilite" class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <select name="jour"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">{%
+                                for j in jours %}<option value="{{ j }}">{{ j }}</option>{% endfor %}</select>
+                            <select name="creneau"
+                                class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">{%
+                                for c in creneaux %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+                        </div>
+                        <input type="text" name="motif" placeholder="Motif de l'indisponibilité" required
+                            class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-400">Déclarer
+                            &amp; Réajuster</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SUIVI DES RÉSERVATIONS ENSEIGNANT -->
+            {% if mes_demandes %}
+            <div
+                class="no-print bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                    <i data-lucide="history" class="w-4 h-4 text-blue-600"></i>
+                    <h3 class="font-bold text-sm">Suivi de mes Demandes de Réservation</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase">
+                            <tr>
+                                <th class="px-4 py-2.5">Date</th>
+                                <th class="px-4 py-2.5">Créneau</th>
+                                <th class="px-4 py-2.5">Salle</th>
+                                <th class="px-4 py-2.5">Groupe</th>
+                                <th class="px-4 py-2.5">Motif</th>
+                                <th class="px-4 py-2.5">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            {% for r in mes_demandes %}
+                            <tr>
+                                <td class="px-4 py-2.5 font-medium">{{ r.date }}</td>
+                                <td class="px-4 py-2.5">{{ r.creneau }}</td>
+                                <td class="px-4 py-2.5">{{ r.salle_nom }}</td>
+                                <td class="px-4 py-2.5">{{ r.groupe_nom }}</td>
+                                <td class="px-4 py-2.5 text-slate-500">{{ r.motif }}</td>
+                                <td class="px-4 py-2.5">
+                                    {% set st = (r.statut or '')|lower %}
+                                    <span
+                                        class="px-2.5 py-0.5 rounded-full font-bold text-[11px] {% if 'valid' in st %}bg-emerald-100 text-emerald-700{% elif 'rejet' in st %}bg-rose-100 text-rose-700{% else %}bg-amber-100 text-amber-700{% endif %}">
+                                        {{ (r.statut or 'en attente')|capitalize }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <!-- ==================== ÉTUDIANT ==================== -->
+            {% if role == 'etudiant' %}
+            <div
+                class="no-print bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <h3 class="font-bold text-sm flex items-center gap-2 mb-3"><i data-lucide="compass"
+                        class="w-4 h-4 text-blue-600"></i>Trouver une Salle Libre pour Réviser</h3>
+                <form method="POST" action="/rechercher_salle" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <select name="jour"
+                        class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">{%
+                        for j in jours %}<option value="{{ j }}">{{ j }}</option>{% endfor %}</select>
+                    <select name="creneau"
+                        class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">{%
+                        for c in creneaux %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+                    <input type="number" name="capacite" value="4" min="1" placeholder="Nb étudiants" required
+                        class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                    <button type="submit"
+                        class="py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500">Rechercher</button>
+                </form>
+                {% if salles_trouvees is not none %}
+                <div
+                    class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                    {% for s in salles_trouvees %}
+                    <div
+                        class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/50 flex justify-between items-center text-xs">
+                        <div>
+                            <div class="font-bold text-emerald-900 dark:text-emerald-200">{{ s.nom }}</div>
+                            <div class="text-emerald-600">{{ s.type }}</div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 font-bold text-emerald-600">{{
+                            s.capacite }} pl.</span>
+                    </div>
+                    {% else %}<p class="text-xs text-slate-400">Aucune salle libre sur ce créneau.</p>{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- ==================== BARRE DES FILIÈRES (ADMIN) ==================== -->
+            {% if role == 'administrateur' %}
+            <div
+                class="no-print bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400 px-2 flex items-center gap-1.5">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600"></i>Filières :
+                </span>
+                <a href="/dashboard#planning-section"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {{ 'bg-blue-600 text-white shadow-sm' if not filiere_selectionnee else 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+                    Toutes les filières
+                </a>
+                {% for f in ref.filieres %}
+                <a href="/dashboard?filiere_id={{ f.id }}#planning-section"
+                    class="px-3.5 py-2 rounded-xl text-xs font-semibold transition {{ 'bg-blue-600 text-white shadow-sm' if filiere_selectionnee == f.id else 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700' }}">
+                    {{ f.nom }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- ==================== EMPLOI DU TEMPS + FILTRES ==================== -->
+            <div id="planning-section"
+                class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div
+                    class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
+                            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-base">
+                                Emploi du Temps Hebdomadaire
+                                {% for f in ref.filieres if f.id == filiere_selectionnee %}
+                                — <span class="text-blue-600 dark:text-blue-400">{{ f.nom }}</span>
+                                {% endfor %}
+                            </h2>
+                            <p class="text-xs text-slate-400"><span id="visibleCount">{{ seances|length }}</span>
+                                séance(s) affichée(s)</p>
+                        </div>
+                    </div>
+
+                    <div class="no-print flex flex-wrap items-center gap-2">
+                        <select id="filterGroupe" onchange="filtrerEDT()"
+                            class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium border-none">
+                            <option value="">Tous les groupes</option>
+                            {% for g in ref.groupes %}
+                            {% if not filiere_selectionnee or g.filiere_id == filiere_selectionnee %}
+                            <option value="{{ g.nom }}">{{ g.nom }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                        <select id="filterSalle" onchange="filtrerEDT()"
+                            class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium border-none">
+                            <option value="">Toutes les salles</option>
+                            {% for s in ref.salles %}<option value="{{ s.nom }}">{{ s.nom }}</option>{% endfor %}
+                        </select>
+                        <select id="filterType" onchange="filtrerEDT()"
+                            class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium border-none">
+                            <option value="">Tous types (CM/TD/TP)</option>
+                            <option value="COURS">Cours (CM)</option>
+                            <option value="TD">TD</option>
+                            <option value="TP">TP</option>
+                        </select>
+                        <div
+                            class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+                            <button type="button" id="btnGrid" onclick="switchView('grid')"
+                                class="px-3 py-1 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-blue-600 transition">Grille</button>
+                            <button type="button" id="btnList" onclick="switchView('list')"
+                                class="px-3 py-1 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-white transition">Liste</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VUE GRILLE -->
+                <div id="viewGrid" class="overflow-x-auto p-4">
+                    <table class="w-full border-collapse min-w-[900px]">
+                        <thead>
+                            <tr>
+                                <th
+                                    class="p-3 text-left text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200 dark:border-slate-800 w-36">
+                                    Créneau</th>
+                                {% for j in jours %}
+                                <th
+                                    class="p-3 text-center text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 border-b border-l border-slate-200 dark:border-slate-800">
+                                    {{ j }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in creneaux %}
+                            <tr class="border-b border-slate-100 dark:border-slate-800/70">
+                                <td
+                                    class="p-3 text-xs font-bold text-slate-500 align-top bg-slate-50/50 dark:bg-slate-950/30">
+                                    <div class="flex items-center gap-1.5"><i data-lucide="clock"
+                                            class="w-3.5 h-3.5 text-blue-500"></i>{{ c }}</div>
+                                </td>
+                                {% for j in jours %}
+                                <td
+                                    class="p-2 border-l border-slate-100 dark:border-slate-800/70 align-top min-w-[150px]">
+                                    <div class="space-y-2">
+                                        {% for s in seances if s.jour == j and s.creneau == c %}
+                                        {% set t = (s.type_seance or 'COURS')|upper %}
+                                        {% if 'CM' in t or 'COURS' in t %}
+                                        {% set style = 'bg-blue-50/90 dark:bg-blue-950/50 border-l-4 border-blue-600
+                                        text-blue-950 dark:text-blue-100' %}
+                                        {% set badge = 'bg-blue-600 text-white' %}
+                                        {% elif 'TD' in t %}
+                                        {% set style = 'bg-emerald-50/90 dark:bg-emerald-950/50 border-l-4
+                                        border-emerald-600 text-emerald-950 dark:text-emerald-100' %}
+                                        {% set badge = 'bg-emerald-600 text-white' %}
+                                        {% else %}
+                                        {% set style = 'bg-purple-50/90 dark:bg-purple-950/50 border-l-4
+                                        border-purple-600 text-purple-950 dark:text-purple-100' %}
+                                        {% set badge = 'bg-purple-600 text-white' %}
+                                        {% endif %}
+                                        <div data-groupe="{{ s.groupe_nom }}" data-salle="{{ s.salle_nom }}"
+                                            data-type="{{ t }}"
+                                            class="seance-card p-2.5 rounded-xl {{ style }} shadow-xs text-xs transition hover:scale-[1.02]">
+                                            <div class="flex items-center justify-between gap-1 mb-1">
+                                                <div class="flex items-center gap-1">
+                                                    <span
+                                                        class="px-1.5 py-0.5 rounded text-[10px] font-bold {{ badge }}">{{
+                                                        s.type_seance }}</span>
+                                                    {% if s.filiere_nom %}
+                                                    <span
+                                                        class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/70 dark:bg-slate-900/70">{{
+                                                        s.filiere_nom }}</span>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="flex items-center gap-1">
+                                                    <span class="font-bold opacity-80 flex items-center gap-0.5"><i
+                                                            data-lucide="map-pin" class="w-3 h-3"></i>{{ s.salle_nom
+                                                        }}</span>
+                                                    {% if role == 'administrateur' %}
+                                                    <form method="POST" action="/admin/supprimer_seance/{{ s.id }}"
+                                                        class="no-print inline"
+                                                        onsubmit="return confirm('Supprimer cette séance ?');">
+                                                        <button type="submit" title="Supprimer cette séance"
+                                                            class="text-rose-500 hover:text-rose-700 ml-1 align-middle">
+                                                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                                        </button>
+                                                    </form>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="font-bold leading-snug">{{ s.matiere_nom }}</div>
+                                            <div class="text-[11px] opacity-75 mt-1 flex items-center justify-between">
+                                                <span>{{ s.enseignant_nom }}</span>
+                                                <span class="font-semibold">{{ s.groupe_nom }}</span>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- VUE LISTE -->
+                <div id="viewList" class="hidden overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase">
+                            <tr>
+                                <th class="px-5 py-3.5">Filière</th>
+                                <th class="px-5 py-3.5">Jour</th>
+                                <th class="px-5 py-3.5">Créneau</th>
+                                <th class="px-5 py-3.5">Type</th>
+                                <th class="px-5 py-3.5">Matière</th>
+                                <th class="px-5 py-3.5">Enseignant</th>
+                                <th class="px-5 py-3.5">Groupe</th>
+                                <th class="px-5 py-3.5">Salle</th>
+                                {% if role == 'administrateur' %}<th class="px-5 py-3.5 text-right">Action</th>{% endif
+                                %}
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                            {% for s in seances %}
+                            <tr data-groupe="{{ s.groupe_nom }}" data-salle="{{ s.salle_nom }}"
+                                data-type="{{ (s.type_seance or '')|upper }}"
+                                class="seance-row hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                                <td class="px-5 py-3.5 font-semibold text-indigo-600 dark:text-indigo-400">{{
+                                    s.filiere_nom }}</td>
+                                <td class="px-5 py-3.5 font-bold">{{ s.jour }}</td>
+                                <td class="px-5 py-3.5 text-slate-500">{{ s.creneau }}</td>
+                                <td class="px-5 py-3.5"><span
+                                        class="px-2 py-0.5 rounded-md font-bold bg-blue-100 text-blue-700">{{
+                                        s.type_seance }}</span></td>
+                                <td class="px-5 py-3.5 font-semibold">{{ s.matiere_nom }}</td>
+                                <td class="px-5 py-3.5">{{ s.enseignant_nom }}</td>
+                                <td class="px-5 py-3.5">{{ s.groupe_nom }}</td>
+                                <td class="px-5 py-3.5 font-semibold text-blue-600">{{ s.salle_nom }}</td>
+                                {% if role == 'administrateur' %}
+                                <td class="px-5 py-3.5 text-right">
+                                    <form method="POST" action="/admin/supprimer_seance/{{ s.id }}" class="inline"
+                                        onsubmit="return confirm('Supprimer cette séance ?');">
+                                        <button type="submit"
+                                            class="text-rose-600 hover:underline font-semibold">Supprimer</button>
+                                    </form>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== GESTION DES COMPTES (ADMIN) ==================== -->
+            {% if role == 'administrateur' %}
+            <div id="comptes-section" class="no-print grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- GESTION ÉTUDIANTS -->
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="graduation-cap"
+                                class="w-4 h-4 text-blue-600"></i>Comptes Étudiants ({{ etudiants_liste|length }})</h3>
+                    </div>
+                    <form method="POST" action="/admin/ajouter_etudiant"
+                        class="p-5 bg-slate-50/50 dark:bg-slate-950/30 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="nom" placeholder="Nom" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="prenom" placeholder="Prénom" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="email" name="email" placeholder="Email étudiant" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="mot_de_passe" placeholder="Mot de passe" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="text" name="cne" placeholder="CNE (ex: R130...)" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <select name="filiere_id"
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for f in ref.filieres %}<option value="{{ f.id }}">{{ f.nom }}</option>{% endfor %}
+                            </select>
+                            <select name="groupe_id"
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                                {% for g in ref.groupes %}<option value="{{ g.id }}">{{ g.nom }}</option>{% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>Créer un compte étudiant
+                        </button>
+                    </form>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase">
+                                <tr>
+                                    <th class="px-4 py-2.5">Nom &amp; Prénom</th>
+                                    <th class="px-4 py-2.5">CNE</th>
+                                    <th class="px-4 py-2.5">Filière</th>
+                                    <th class="px-4 py-2.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                {% for etu in etudiants_liste %}
+                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                    <td class="px-4 py-2.5">
+                                        <div class="font-semibold">{{ etu.prenom }} {{ etu.nom }}</div>
+                                        <div class="text-[11px] text-slate-400">{{ etu.email }}</div>
+                                    </td>
+                                    <td class="px-4 py-2.5 font-mono">{{ etu.cne }}</td>
+                                    <td class="px-4 py-2.5"><span
+                                            class="px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-950 text-blue-600 font-medium">{{
+                                            etu.filiere_nom }}</span></td>
+                                    <td class="px-4 py-2.5 text-right">
+                                        <form method="POST"
+                                            action="/admin/supprimer_utilisateur/{{ etu.utilisateur_id }}"
+                                            class="inline" onsubmit="return confirm('Supprimer ce compte étudiant ?');">
+                                            <button type="submit"
+                                                class="text-rose-600 hover:underline font-semibold">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- GESTION ENSEIGNANTS -->
+                <div
+                    class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <h3 class="font-bold text-sm flex items-center gap-2"><i data-lucide="briefcase"
+                                class="w-4 h-4 text-emerald-600"></i>Comptes Enseignants ({{ enseignants_liste|length
+                            }})</h3>
+                    </div>
+                    <form method="POST" action="/admin/ajouter_enseignant"
+                        class="p-5 bg-slate-50/50 dark:bg-slate-950/30 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="nom" placeholder="Nom" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="prenom" placeholder="Prénom" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="email" name="email" placeholder="Email enseignant" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="mot_de_passe" placeholder="Mot de passe" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="departement" placeholder="Département (ex: Informatique)" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                            <input type="text" name="specialite" placeholder="Spécialité" required
+                                class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                        </div>
+                        <button type="submit"
+                            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>Créer un compte enseignant
+                        </button>
+                    </form>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase">
+                                <tr>
+                                    <th class="px-4 py-2.5">Nom &amp; Prénom</th>
+                                    <th class="px-4 py-2.5">Département</th>
+                                    <th class="px-4 py-2.5">Spécialité</th>
+                                    <th class="px-4 py-2.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                                {% for ens in enseignants_liste %}
+                                <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                                    <td class="px-4 py-2.5">
+                                        <div class="font-semibold">{{ ens.prenom }} {{ ens.nom }}</div>
+                                        <div class="text-[11px] text-slate-400">{{ ens.email }}</div>
+                                    </td>
+                                    <td class="px-4 py-2.5">{{ ens.departement }}</td>
+                                    <td class="px-4 py-2.5 text-slate-500">{{ ens.specialite }}</td>
+                                    <td class="px-4 py-2.5 text-right">
+                                        <form method="POST"
+                                            action="/admin/supprimer_utilisateur/{{ ens.utilisateur_id }}"
+                                            class="inline"
+                                            onsubmit="return confirm('Supprimer ce compte enseignant ?');">
+                                            <button type="submit"
+                                                class="text-rose-600 hover:underline font-semibold">Supprimer</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}

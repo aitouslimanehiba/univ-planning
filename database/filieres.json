@@ -1,0 +1,27 @@
+[
+    {
+        "id": "FIL_INFO",
+        "nom": "Informatique",
+        "code": "INFO"
+    },
+    {
+        "id": "FIL_ELEC",
+        "nom": "Électrique",
+        "code": "ELEC"
+    },
+    {
+        "id": "FIL_MECA",
+        "nom": "Mécanique",
+        "code": "MECA"
+    },
+    {
+        "id": "FIL_BIO",
+        "nom": "Biologie",
+        "code": "BIO"
+    },
+    {
+        "id": "FIL_GEO",
+        "nom": "Géologie",
+        "code": "GEO"
+    }
+]

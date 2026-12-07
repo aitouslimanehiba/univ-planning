@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UNIV Mon Campus — Connexion</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090d16;
+            perspective: 1200px;
+            overflow-x: hidden;
+        }
+        .trail-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        #loginCard {
+            position: relative;
+            z-index: 10;
+            transform-style: preserve-3d;
+            --rx: 0deg;
+            --ry: 0deg;
+            transform: rotateX(var(--rx)) rotateY(var(--ry));
+            transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+            will-change: transform;
+        }
+        #loginCard.is-tilting {
+            transition: transform 80ms ease-out, border-color 240ms ease, box-shadow 240ms ease;
+            border-color: rgba(99, 102, 241, 0.35);
+            box-shadow: 0 28px 60px -15px rgba(2, 6, 23, 0.85), 0 0 32px rgba(79, 70, 229, 0.14);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #loginCard {
+                transition: none;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-100 relative">
+    <canvas id="trailCanvas" class="trail-canvas" aria-hidden="true"></canvas>
+
+    <div id="loginCard" class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-2xl">
+        <div class="flex flex-col items-center text-center mb-8">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/30 mb-4">
+                <i data-lucide="calendar-range" class="w-7 h-7 text-white"></i>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-white">UNIV Mon Campus</h1>
+            <p class="text-sm text-slate-400 mt-1">Système Intelligent de Gestion des Emplois du Temps</p>
+        </div>
+
+        {% if error %}
+        <div class="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-sm flex items-center gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Email Universitaire</label>
+                <div class="relative">
+                    <i data-lucide="mail" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                    <input type="email" id="emailInput" name="email" placeholder="exemple@moncampus.edu" required
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Mot de passe</label>
+                <div class="relative">
+                    <i data-lucide="lock" class="w-4 h-4 text-slate-500 absolute left-3.5 top-3.5"></i>
+                    <input type="password" id="mdpInput" name="mdp" placeholder="••••••••" required
+                        class="w-full pl-10 pr-4 py-2.5 bg-slate-950/70 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition">
+                </div>
+            </div>
+            <button type="submit"
+                class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+                <span>Accéder à mon espace</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </form>
+
+        <div class="mt-7 pt-6 border-t border-slate-800/80">
+            <p class="text-xs text-center text-slate-500 mb-3">Connexion rapide (Comptes de démonstration)</p>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="quickLogin('y.elidrissi@moncampus.edu', 'admin123')"
+                    class="py-2 px-2 rounded-xl bg-slate-800/70 hover:bg-blue-600/20 border border-slate-700/70 hover:border-blue-500/40 text-xs font-medium text-slate-300 transition flex flex-col items-center gap-1 cursor-pointer">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-blue-400"></i>Admin
+                </button>
+                <button type="button" onclick="quickLogin('s.khali@moncampus.edu', 'prof123')"
+                    class="py-2 px-2 rounded-xl bg-slate-800/70 hover:bg-emerald-600/20 border border-slate-700/70 hover:border-emerald-500/40 text-xs font-medium text-slate-300 transition flex flex-col items-center gap-1 cursor-pointer">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-emerald-400"></i>Enseignant
+                </button>
+                <button type="button" onclick="quickLogin('salma.amrani@etu.moncampus.edu', 'etu123')"
+                    class="py-2 px-2 rounded-xl bg-slate-800/70 hover:bg-purple-600/20 border border-slate-700/70 hover:border-purple-500/40 text-xs font-medium text-slate-300 transition flex flex-col items-center gap-1 cursor-pointer">
+                    <i data-lucide="book-open" class="w-4 h-4 text-purple-400"></i>Étudiant
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function quickLogin(email, mdp) {
+            document.getElementById('emailInput').value = email;
+            document.getElementById('mdpInput').value = mdp;
+            document.getElementById('loginForm').submit();
+        }
+
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            if (window.matchMedia('(pointer: coarse)').matches) return;
+
+            const canvas = document.getElementById('trailCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let width = 0;
+            let height = 0;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const palette = [
+                [59, 130, 246],
+                [99, 102, 241],
+                [139, 92, 246]
+            ];
+
+            const spots = [];
+            let lastSpawnX = null;
+            let lastSpawnY = null;
+
+            function spawnSpots(x, y, vx, vy) {
+                const count = 3;
+                for (let i = 0; i < count; i++) {
+                    const rgb = palette[Math.floor(Math.random() * palette.length)];
+                    const angle = Math.random() * Math.PI * 2;
+                    const jitter = 4 + Math.random() * 18;
+                    spots.push({
+                        x: x + Math.cos(angle) * jitter,
+                        y: y + Math.sin(angle) * jitter,
+                        vx: vx * 0.12 + (Math.random() - 0.5) * 0.8,
+                        vy: vy * 0.12 + (Math.random() - 0.5) * 0.8,
+                        radius: 2.5 + Math.random() * 4.5,
+                        alpha: 0.72,
+                        decay: 0.016 + Math.random() * 0.014,
+                        rgb: rgb
+                    });
+                }
+                if (spots.length > 220) {
+                    spots.splice(0, spots.length - 220);
+                }
+            }
+
+            window.addEventListener('pointermove', function (e) {
+                const x = e.clientX;
+                const y = e.clientY;
+                if (lastSpawnX === null) {
+                    lastSpawnX = x;
+                    lastSpawnY = y;
+                    spawnSpots(x, y, 0, 0);
+                    return;
+                }
+                const dx = x - lastSpawnX;
+                const dy = y - lastSpawnY;
+                const dist = Math.hypot(dx, dy);
+                if (dist >= 8) {
+                    spawnSpots(x, y, dx, dy);
+                    lastSpawnX = x;
+                    lastSpawnY = y;
+                }
+            }, { passive: true });
+
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = spots.length - 1; i >= 0; i--) {
+                    const s = spots[i];
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.vx *= 0.94;
+                    s.vy *= 0.94;
+                    s.alpha -= s.decay;
+                    s.radius *= 0.985;
+
+                    if (s.alpha <= 0.01 || s.radius <= 0.4) {
+                        spots.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${s.rgb[0]}, ${s.rgb[1]}, ${s.rgb[2]}, ${s.alpha.toFixed(3)})`;
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(render);
+            }
+
+            requestAnimationFrame(render);
+
+            const card = document.getElementById('loginCard');
+            if (card) {
+                const maxTilt = 3.2;
+                card.addEventListener('pointerenter', () => card.classList.add('is-tilting'));
+                card.addEventListener('pointermove', function (e) {
+                    const rect = card.getBoundingClientRect();
+                    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+                    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+                    card.style.setProperty('--rx', (-relY * maxTilt * 2).toFixed(2) + 'deg');
+                    card.style.setProperty('--ry', (relX * maxTilt * 2).toFixed(2) + 'deg');
+                });
+                card.addEventListener('pointerleave', function () {
+                    card.classList.remove('is-tilting');
+                    card.style.setProperty('--rx', '0deg');
+                    card.style.setProperty('--ry', '0deg');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

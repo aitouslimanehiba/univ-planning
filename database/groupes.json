@@ -1,0 +1,32 @@
+[
+    {
+        "id": "GRP_INFO_1",
+        "nom": "Groupe 1 - Informatique",
+        "filiere_id": "FIL_INFO",
+        "effectif": 30
+    },
+    {
+        "id": "GRP_ELEC_1",
+        "nom": "Groupe 1 - Électrique",
+        "filiere_id": "FIL_ELEC",
+        "effectif": 28
+    },
+    {
+        "id": "GRP_MECA_1",
+        "nom": "Groupe 1 - Mécanique",
+        "filiere_id": "FIL_MECA",
+        "effectif": 25
+    },
+    {
+        "id": "GRP_BIO_1",
+        "nom": "Groupe 1 - Biologie",
+        "filiere_id": "FIL_BIO",
+        "effectif": 35
+    },
+    {
+        "id": "GRP_GEO_1",
+        "nom": "Groupe 1 - Géologie",
+        "filiere_id": "FIL_GEO",
+        "effectif": 22
+    }
+]
